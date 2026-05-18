@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field  # <- Sudah ditambah Field di sini
 from typing import Optional
 from datetime import date
 
@@ -28,11 +28,24 @@ def get_db_connection():
         password=os.getenv("DB_PASSWORD")
     )
 
+# Schema dengan Example Value agar Swagger tidak default ke tulisan "string"
 class TransactionBase(BaseModel):
-    tanggal: date
-    keterangan: str
-    jenis: str
-    jumlah: float
+    tanggal: date = Field(..., examples=["2026-05-18"])
+    keterangan: str = Field(..., examples=["Uang kas bulanan warga"])
+    jenis: str = Field(..., examples=["pemasukan"])
+    jumlah: float = Field(..., examples=[50000.0])
+
+    # Konfigurasi skema json bawaan untuk Swagger UI otomatis membaca contoh di atas
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "tanggal": "2026-05-18",
+                "keterangan": "Uang kas bulanan warga",
+                "jenis": "pemasukan",
+                "jumlah": 50000.0
+            }
+        }
+    }
 
 class UpdateTransaksi(BaseModel):
     tanggal: Optional[date] = None
@@ -69,5 +82,4 @@ def create_transaksi(transaksi: TransactionBase):
         return {"id": new_id, "message": "Transaction created successfully!"}
         
     except mysql.connector.Error as err:
-        # Jika database menolak, FastAPI akan merespon dengan pesan error yang jelas
         raise HTTPException(status_code=400, detail=f"Database Error: {err}")
