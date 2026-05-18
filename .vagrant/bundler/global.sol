@@ -1,0 +1,1 @@
+{"dependencies":[["vagrant-vboxmanage",["= 0.0.2"]]],"checksum":"c763eccefb0ee9e240f5901b06b18605b3d8711394b67cf769819881945ba242","vagrant_version":"2.4.9"}
